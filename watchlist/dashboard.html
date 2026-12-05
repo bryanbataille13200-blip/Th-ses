@@ -150,7 +150,7 @@ function rendre(d) {
   const proches = toutes.filter(l => l.statut === "proche");
   $("titre").textContent = enZone.length === 0 ? "Aucun titre en zone d'achat"
     : `${enZone.length} titre${enZone.length > 1 ? "s" : ""} en zone d'achat : ${enZone.map(l => l.nom).join(", ")}`;
-  $("sous").textContent = EMBARQUE ? `Rapport de clôture du ${dateCloture(d)}.` + (d.precedente_cloture ? " Changements comparés à la clôture précédente." : "")
+  $("sous").textContent = EMBARQUE ? `Rapport de clôture du ${dateCloture(d)}.` + " Changements de zone comparés à la clôture précédente."
     : `Cours en direct, mis à jour à ${new Date(d.genere_le).toLocaleTimeString("fr-FR")}` + (d.demo ? " (mode démo)" : "") + ". Rafraîchissement toutes les 30 s.";
   const m = toutes.filter(l => l.variation_pct != null).sort((a, b) => b.variation_pct - a.variation_pct);
   const chiffres = [[enZone.length, "en zone d'achat"], [proches.length, "proches de leur zone"], [toutes.length, "titres suivis"]];

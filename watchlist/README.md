@@ -31,8 +31,9 @@ Chaque jour de bourse à 16 h 20, heure de New York (22 h 20 à Paris), une tâc
 
 1. lance `python3 watchlist/watchlist.py --rapport watchlist/rapport-cloture.html` ;
 2. republie l'artefact « Watchlist zones d'achat » avec les cours de clôture ;
-3. enregistre les statuts du jour dans `watchlist/data/derniere_cloture.json`, ce qui permet de détecter le lendemain les entrées et sorties de zone ;
-4. envoie une notification push qui résume les alertes : changements de zone, et séances à ±3 % ou plus.
+3. envoie une notification push qui résume les alertes : changements de zone depuis la clôture précédente, et séances à ±3 % ou plus.
+
+Le statut de la veille est recalculé à partir de l'historique de cours : il n'y a aucun état à conserver d'un jour à l'autre. Coût indicatif : environ 0,30 à 0,40 $ par exécution (une courte session).
 
 Le rapport affiche les alertes, un graphique qui situe chaque titre par rapport à sa zone d'achat, puis une fiche par titre avec 6 mois de cours sur fond de zones.
 

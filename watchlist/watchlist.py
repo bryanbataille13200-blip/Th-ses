@@ -142,6 +142,7 @@ def analyser(societe: dict, brut: dict | None, proximite: float, erreur: str | N
         "rsi14": rsi(closes),
         "ecart_zone_pct": (a_haut / prix - 1) * 100,  # baisse nécessaire pour entrer en zone (négatif = au-dessus)
         "statut": statut(prix, societe["zones"], proximite),
+        "statut_veille": statut(veille, societe["zones"], proximite) if veille else None,
         "horodatage": datetime.fromtimestamp(ts, timezone.utc).isoformat() if ts else None,
         "serie": [round(c, 2) for c in closes[-126:]],  # ~6 mois de clôtures pour le graphique
     }
@@ -182,27 +183,24 @@ def snapshot(config: dict, demo: bool = False) -> dict:
 
 
 # --------------------------------------------------------------------------- rapport de clôture
-RANG = {"sous_forte": 0, "forte": 1, "achat": 2, "proche": 3, "au_dessus": 4}
+RANG = {"inconnu": 9, "sous_forte": 0, "forte": 1, "achat": 2, "proche": 3, "au_dessus": 4}
 SEUIL_MOUVEMENT = 3.0  # variation journalière (en %) qui déclenche une alerte
 
 
-def alertes(snap: dict, precedent: dict) -> list[dict]:
-    """Changements de statut depuis la dernière clôture enregistrée, et fortes variations du jour."""
+def alertes(snap: dict) -> list[dict]:
+    """Changements de zone depuis la clôture précédente (recalculée à partir de l'historique de cours,
+    donc sans état à conserver) et fortes variations de la séance."""
     libelles = {k: v["libelle"] for k, v in snap["statuts"].items()}
-    avant = precedent.get("statuts", {})
     res = []
     for sect in snap["secteurs"]:
         for l in sect["societes"]:
-            st, ancien = l["statut"], avant.get(l["ticker"])
+            st, ancien = l["statut"], l.get("statut_veille")
             if st == "inconnu":
                 continue
-            if ancien and ancien != st and ancien in RANG:
+            if ancien and ancien != st:
                 entre = RANG[st] < RANG[ancien]
                 res.append({"ticker": l["ticker"], "nom": l["nom"], "type": "entree" if entre else "sortie",
                             "texte": f"{l['nom']} passe de « {libelles[ancien]} » à « {libelles[st]} »"})
-            elif ancien is None and precedent:
-                res.append({"ticker": l["ticker"], "nom": l["nom"], "type": "nouveau",
-                            "texte": f"{l['nom']} ajouté à la watchlist ({libelles[st]})"})
             v = l.get("variation_pct")
             if v is not None and abs(v) >= SEUIL_MOUVEMENT:
                 res.append({"ticker": l["ticker"], "nom": l["nom"], "type": "hausse" if v > 0 else "baisse",
@@ -210,12 +208,17 @@ def alertes(snap: dict, precedent: dict) -> list[dict]:
     return res
 
 
+def date_cloture(snap: dict) -> str:
+    ts = sorted(l["horodatage"] for s in snap["secteurs"] for l in s["societes"] if l.get("horodatage"))
+    return datetime.fromisoformat(ts[-1]).strftime("%d/%m/%Y") if ts else datetime.now().strftime("%d/%m/%Y")
+
+
 def resume_texte(snap: dict) -> str:
     """Résumé d'une ligne, pour la notification."""
     lignes = [l for s in snap["secteurs"] for l in s["societes"]]
     en_zone = [l["nom"] for l in lignes if l["statut"] in ("forte", "achat", "sous_forte")]
     proches = [l["nom"] for l in lignes if l["statut"] == "proche"]
-    parts = []
+    parts = [f"Clôture du {date_cloture(snap)}"]
     if snap.get("alertes"):
         parts.append(" ; ".join(a["texte"] for a in snap["alertes"]))
     parts.append(f"En zone d'achat : {', '.join(en_zone) or 'aucun'}")
@@ -224,23 +227,13 @@ def resume_texte(snap: dict) -> str:
     return ". ".join(parts) + "."
 
 
-def ecrire_rapport(snap: dict, sortie: Path, etat: Path) -> str:
-    precedent = json.loads(etat.read_text(encoding="utf-8")) if etat.exists() else {}
-    snap["alertes"] = alertes(snap, precedent)
-    snap["precedente_cloture"] = precedent.get("date")
+def ecrire_rapport(snap: dict, sortie: Path) -> str:
+    snap["alertes"] = alertes(snap)
     html = DASHBOARD.read_text(encoding="utf-8")
     donnees = json.dumps(snap, ensure_ascii=False).replace("</", "<\\/")
     html = html.replace("</head>", f"<script>window.SNAPSHOT = {donnees};</script>\n</head>", 1)
     sortie.parent.mkdir(parents=True, exist_ok=True)
     sortie.write_text(html, encoding="utf-8")
-    lignes = [l for s in snap["secteurs"] for l in s["societes"] if l["statut"] != "inconnu"]
-    if lignes:  # n'écrase pas l'état si aucun cours n'a été récupéré
-        etat.parent.mkdir(parents=True, exist_ok=True)
-        etat.write_text(json.dumps({
-            "date": snap["genere_le"],
-            "statuts": {**precedent.get("statuts", {}), **{l["ticker"]: l["statut"] for l in lignes}},
-            "prix": {**precedent.get("prix", {}), **{l["ticker"]: l["prix"] for l in lignes}},
-        }, ensure_ascii=False, indent=2), encoding="utf-8")
     return resume_texte(snap)
 
 
@@ -324,13 +317,11 @@ def main(argv=None) -> int:
     p.add_argument("--json", action="store_true", help="sortie JSON")
     p.add_argument("--demo", action="store_true", help="sans réseau, utilise les cours de référence")
     p.add_argument("--rapport", type=Path, metavar="HTML", help="écrit un rapport de clôture HTML autonome")
-    p.add_argument("--etat", type=Path, default=ICI / "data" / "derniere_cloture.json",
-                   help="état de la clôture précédente (pour détecter les changements de zone)")
     a = p.parse_args(argv)
 
     if a.rapport:
         snap = snapshot(charger_config(), a.demo)
-        print(ecrire_rapport(snap, a.rapport, a.etat))
+        print(ecrire_rapport(snap, a.rapport))
         return 0 if any(l["statut"] != "inconnu" for s in snap["secteurs"] for l in s["societes"]) else 1
 
     if a.serve:
