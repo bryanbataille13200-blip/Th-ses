@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Watchlist — zones d'achat</title>
+<style>
+  :root {
+    --bg: #f6f5f2; --card: #fff; --ink: #1b1b1f; --muted: #6b6b75; --line: #e4e2dc;
+    --forte: #1f7a4d; --achat: #6fbf8e; --proche: #d9a02b; --dessus: #9a9aa3; --sous: #8d4fbf; --err: #c0392b;
+    --up: #1f7a4d; --down: #c0392b;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #131316; --card: #1c1c21; --ink: #ececf0; --muted: #9a9aa6; --line: #2c2c33;
+      --forte: #3fbf7f; --achat: #2f7d55; --dessus: #6d6d78; --up: #3fbf7f; --down: #e5675a; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--bg); color: var(--ink); }
+  header { padding: 24px 28px 8px; display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: baseline; justify-content: space-between; }
+  h1 { margin: 0; font-size: 22px; letter-spacing: -.01em; }
+  .meta { color: var(--muted); font-size: 13px; }
+  .meta b { color: var(--ink); font-weight: 600; }
+  .resume { display: flex; flex-wrap: wrap; gap: 8px; padding: 8px 28px 4px; }
+  .pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; background: var(--card); border: 1px solid var(--line); font-size: 12.5px; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+  main { padding: 8px 28px 40px; display: grid; gap: 22px; }
+  section h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 14px 0 10px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 14px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px 14px; }
+  .top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+  .nom { font-weight: 650; font-size: 16px; }
+  .tk { color: var(--muted); font-size: 12px; font-family: ui-monospace, Menlo, monospace; }
+  .prix { text-align: right; font-variant-numeric: tabular-nums; }
+  .prix .v { font-size: 22px; font-weight: 650; }
+  .var.up { color: var(--up); } .var.down { color: var(--down); }
+  .badge { display: inline-block; margin-top: 10px; padding: 3px 9px; border-radius: 6px; font-size: 12px; font-weight: 600; color: #fff; }
+  .ecart { font-size: 12.5px; color: var(--muted); margin-left: 8px; }
+  .ladder { position: relative; height: 34px; margin: 16px 0 4px; }
+  .track { position: absolute; top: 12px; left: 0; right: 0; height: 10px; border-radius: 5px; background: var(--line); }
+  .range52 { position: absolute; top: 12px; height: 10px; border-radius: 5px; background: color-mix(in srgb, var(--dessus) 35%, transparent); }
+  .zone { position: absolute; top: 9px; height: 16px; border-radius: 3px; }
+  .marker { position: absolute; top: 2px; width: 3px; height: 30px; margin-left: -1.5px; background: var(--ink); border-radius: 2px; }
+  .marker::after { content: ""; position: absolute; top: -5px; left: -4px; border: 5.5px solid transparent; border-top-color: var(--ink); }
+  .axis { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  dl { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px 10px; margin: 12px 0 0; font-size: 12px; }
+  dt { color: var(--muted); } dd { margin: 0; font-variant-numeric: tabular-nums; font-weight: 550; }
+  details { margin-top: 10px; font-size: 12.5px; color: var(--muted); }
+  summary { cursor: pointer; }
+  .erreur { color: var(--err); font-size: 13px; margin-top: 8px; }
+  footer { padding: 0 28px 30px; color: var(--muted); font-size: 12px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Watchlist — cours en direct & zones d'achat</h1>
+  <div class="meta" id="meta">Chargement…</div>
+</header>
+<div class="resume" id="resume"></div>
+<main id="main"></main>
+<footer>
+  Jauge : barre grise claire = fourchette 52 semaines · vert clair = zone d'achat · vert foncé = zone forte · trait noir = cours actuel.
+  « Écart » = baisse (ou hausse) nécessaire pour atteindre le haut de la zone d'achat. Source : Yahoo Finance (cours en léger différé). Outil de suivi, pas un conseil en investissement.
+</footer>
+<script>
+const COUL = { forte: "var(--forte)", achat: "var(--achat)", proche: "var(--proche)", au_dessus: "var(--dessus)", sous_forte: "var(--sous)", inconnu: "var(--err)" };
+const ORDRE = ["forte", "achat", "sous_forte", "proche", "au_dessus", "inconnu"];
+const SYM = { USD: "$", EUR: "€", GBP: "£", CHF: "CHF", JPY: "¥" };
+const REFRESH = 30;
+const nf = (x, d = 2) => x == null ? "—" : x.toLocaleString("fr-FR", { minimumFractionDigits: d, maximumFractionDigits: d });
+const pct = (x, d = 1) => x == null ? "—" : (x >= 0 ? "+" : "") + nf(x, d) + " %";
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+function carte(s, statuts) {
+  const st = statuts[s.statut];
+  if (s.statut === "inconnu") {
+    return `<div class="card"><div class="nom">${esc(s.nom)} <span class="tk">${esc(s.ticker)}</span></div>
+      <div class="erreur">Cours indisponible : ${esc(s.erreur)}</div></div>`;
+  }
+  const sym = SYM[s.devise] || s.devise;
+  const za = s.zones.achat, zf = s.zones.forte;
+  const lo = Math.min(zf[0], s.bas_52s, s.prix) * 0.97, hi = Math.max(za[1], s.haut_52s, s.prix) * 1.03;
+  const x = v => ((v - lo) / (hi - lo) * 100).toFixed(2) + "%";
+  const w = (a, b) => ((b - a) / (hi - lo) * 100).toFixed(2) + "%";
+  const sens = (s.variation_pct ?? 0) >= 0 ? "up" : "down";
+  return `<div class="card">
+    <div class="top">
+      <div><div class="nom">${esc(s.nom)}</div><div class="tk">${esc(s.ticker)} · ${esc(s.devise)}</div></div>
+      <div class="prix"><div class="v">${nf(s.prix)} ${sym}</div><div class="var ${sens}">${pct(s.variation_pct, 2)} aujourd'hui</div></div>
+    </div>
+    <span class="badge" style="background:${COUL[s.statut]}" title="${esc(st.description)}">${esc(st.libelle)}</span>
+    <span class="ecart">Écart vers zone d'achat : <b>${pct(s.ecart_zone_pct)}</b></span>
+    <div class="ladder" title="Fourchette 52 sem. : ${nf(s.bas_52s)} – ${nf(s.haut_52s)} ${sym}">
+      <div class="track"></div>
+      <div class="range52" style="left:${x(s.bas_52s)};width:${w(s.bas_52s, s.haut_52s)}"></div>
+      <div class="zone" style="left:${x(zf[0])};width:${w(zf[0], zf[1])};background:var(--forte)" title="Zone forte ${nf(zf[0],0)}–${nf(zf[1],0)}"></div>
+      <div class="zone" style="left:${x(za[0])};width:${w(za[0], za[1])};background:var(--achat)" title="Zone d'achat ${nf(za[0],0)}–${nf(za[1],0)}"></div>
+      <div class="marker" style="left:${x(s.prix)}" title="Cours ${nf(s.prix)}"></div>
+    </div>
+    <div class="axis"><span>${nf(lo, 0)}</span><span>${nf(hi, 0)}</span></div>
+    <dl>
+      <dt>Zone achat</dt><dt>Zone forte</dt><dt>vs + haut 52 s</dt><dt>RSI 14</dt>
+      <dd>${nf(za[0],0)}–${nf(za[1],0)}</dd><dd>${nf(zf[0],0)}–${nf(zf[1],0)}</dd><dd>${pct(s.depuis_haut_pct)}</dd><dd>${nf(s.rsi14, 0)}</dd>
+      <dt>Bas 52 s</dt><dt>Haut 52 s</dt><dt>MM 50 j</dt><dt>MM 200 j</dt>
+      <dd>${nf(s.bas_52s)}</dd><dd>${nf(s.haut_52s)}</dd><dd>${nf(s.mm50)}</dd><dd>${nf(s.mm200)}</dd>
+    </dl>
+    <details><summary>Thèse & justification des zones</summary><p>${esc(s.these)}</p></details>
+  </div>`;
+}
+
+let compte = REFRESH;
+async function charger() {
+  try {
+    const r = await fetch("/api/quotes", { cache: "no-store" });
+    const d = await r.json();
+    const toutes = d.secteurs.flatMap(s => s.societes);
+    const n = {}; toutes.forEach(s => n[s.statut] = (n[s.statut] || 0) + 1);
+    document.getElementById("resume").innerHTML = ORDRE.filter(k => n[k]).map(k =>
+      `<span class="pill"><span class="dot" style="background:${COUL[k]}"></span>${esc(d.statuts[k].libelle)} : <b>${n[k]}</b></span>`).join("");
+    document.getElementById("main").innerHTML = d.secteurs.map(sec => `<section><h2>${esc(sec.nom)}</h2>
+      <div class="grid">${sec.societes.map(s => carte(s, d.statuts)).join("")}</div></section>`).join("");
+    document.getElementById("meta").innerHTML = `Mis à jour <b>${new Date(d.genere_le).toLocaleTimeString("fr-FR")}</b>${d.demo ? " · <b>MODE DÉMO</b>" : ""} · prochain rafraîchissement dans <b id="cpt">${REFRESH}</b> s`;
+  } catch (e) {
+    document.getElementById("meta").textContent = "Erreur de chargement : " + e.message + " (le script watchlist.py --serve tourne-t-il ?)";
+  }
+  compte = REFRESH;
+}
+setInterval(() => { compte--; const c = document.getElementById("cpt"); if (c) c.textContent = compte; if (compte <= 0) charger(); }, 1000);
+charger();
+</script>
+</body>
+</html>

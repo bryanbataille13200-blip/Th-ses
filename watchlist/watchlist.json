@@ -1,0 +1,74 @@
+{
+  "_doc": "Watchlist suivie par l'agent. Zones exprimées dans la devise de cotation. 'achat' = zone intéressante, 'forte' = zone d'achat agressive. Mis à jour le 2026-12-05 (cours de référence : clôture du 4 décembre 2026).",
+  "proximite_pct": 5,
+  "secteurs": [
+    {
+      "nom": "Santé — Medtech & sciences de la vie",
+      "societes": [
+        {
+          "nom": "Intuitive Surgical",
+          "ticker": "ISRG",
+          "devise": "USD",
+          "zones": { "achat": [360, 400], "forte": [320, 360] },
+          "cours_reference": 421.63,
+          "these": "Leader de la chirurgie robotique (da Vinci), revenus récurrents (instruments, services) ~85 % du CA. Zone d'achat sous 400 $ (~-5 % du cours, proche de l'objectif bas des analystes) ; zone forte autour du plus bas 52 sem. (328,57 $)."
+        },
+        {
+          "nom": "Revvity",
+          "ticker": "RVTY",
+          "devise": "USD",
+          "zones": { "achat": [125, 140], "forte": [105, 125] },
+          "cours_reference": 152.00,
+          "these": "Outils de sciences de la vie et diagnostics (ex-PerkinElmer). Titre remonté de 81 $ à 172 $ sur 52 sem. : on attend un repli. Zone d'achat 125-140 $ (retour sur la cassure), zone forte 105-125 $."
+        }
+      ]
+    },
+    {
+      "nom": "Communication — Streaming & divertissement",
+      "societes": [
+        {
+          "nom": "Netflix",
+          "ticker": "NFLX",
+          "devise": "USD",
+          "zones": { "achat": [52, 60], "forte": [45, 52] },
+          "cours_reference": 57.98,
+          "these": "Leader mondial du streaming (cours après division par 10 de nov. 2025). Titre -45 % depuis son plus haut (108,95 $), au plus bas 52 sem. (56,56 $) : déjà dans la zone d'achat. Zone forte si capitulation sous 52 $."
+        }
+      ]
+    },
+    {
+      "nom": "Services financiers — Réseaux de paiement",
+      "societes": [
+        {
+          "nom": "Mastercard",
+          "ticker": "MA",
+          "devise": "USD",
+          "zones": { "achat": [560, 610], "forte": [490, 560] },
+          "cours_reference": 668.06,
+          "these": "Duopole des paiements par carte, marges opérationnelles ~58 %. Titre proche de son plus haut (681,99 $) : pas de point d'entrée. Zone d'achat sur un repli de 9-16 %, zone forte vers le plus bas 52 sem. (464,52 $)."
+        },
+        {
+          "nom": "Visa",
+          "ticker": "V",
+          "devise": "USD",
+          "zones": { "achat": [360, 395], "forte": [310, 360] },
+          "cours_reference": 430.97,
+          "these": "Premier réseau de paiement mondial, marges opérationnelles ~67 %. Titre proche de son plus haut (442,23 $). Zone d'achat sur un repli de 8-16 %, zone forte 310-360 $ (plus bas 52 sem. : 293,89 $)."
+        }
+      ]
+    },
+    {
+      "nom": "Consommation — Luxe",
+      "societes": [
+        {
+          "nom": "Hermès",
+          "ticker": "RMS.PA",
+          "devise": "EUR",
+          "zones": { "achat": [1200, 1320], "forte": [1050, 1200] },
+          "cours_reference": 1301.00,
+          "these": "Maison de luxe la plus rentable du secteur (marge op. ~40 %), pricing power unique. Titre -43 % depuis son plus haut (2 300 €), proche du plus bas 52 sem. (1 213 €) : dans la zone d'achat. Zone forte sous 1 200 €."
+        }
+      ]
+    }
+  ]
+}
