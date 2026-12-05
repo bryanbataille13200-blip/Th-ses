@@ -1,0 +1,19 @@
+{
+  "date": "2026-12-05T21:58:42.397247+00:00",
+  "statuts": {
+    "ISRG": "au_dessus",
+    "RVTY": "au_dessus",
+    "NFLX": "achat",
+    "MA": "au_dessus",
+    "V": "au_dessus",
+    "RMS.PA": "achat"
+  },
+  "prix": {
+    "ISRG": 421.63,
+    "RVTY": 157.53,
+    "NFLX": 57.98,
+    "MA": 668.06,
+    "V": 430.97,
+    "RMS.PA": 1301.0
+  }
+}

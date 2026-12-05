@@ -1,131 +1,177 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="fr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Watchlist — zones d'achat</title>
+<title>Watchlist zones d'achat</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&display=swap">
 <style>
-  :root {
-    --bg: #f6f5f2; --card: #fff; --ink: #1b1b1f; --muted: #6b6b75; --line: #e4e2dc;
-    --forte: #1f7a4d; --achat: #6fbf8e; --proche: #d9a02b; --dessus: #9a9aa3; --sous: #8d4fbf; --err: #c0392b;
-    --up: #1f7a4d; --down: #c0392b;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root { --bg: #131316; --card: #1c1c21; --ink: #ececf0; --muted: #9a9aa6; --line: #2c2c33;
-      --forte: #3fbf7f; --achat: #2f7d55; --dessus: #6d6d78; --up: #3fbf7f; --down: #e5675a; }
-  }
-  * { box-sizing: border-box; }
-  body { margin: 0; font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--bg); color: var(--ink); }
-  header { padding: 24px 28px 8px; display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: baseline; justify-content: space-between; }
-  h1 { margin: 0; font-size: 22px; letter-spacing: -.01em; }
-  .meta { color: var(--muted); font-size: 13px; }
-  .meta b { color: var(--ink); font-weight: 600; }
-  .resume { display: flex; flex-wrap: wrap; gap: 8px; padding: 8px 28px 4px; }
-  .pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; background: var(--card); border: 1px solid var(--line); font-size: 12.5px; }
-  .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
-  main { padding: 8px 28px 40px; display: grid; gap: 22px; }
-  section h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 14px 0 10px; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 14px; }
-  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px 14px; }
-  .top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
-  .nom { font-weight: 650; font-size: 16px; }
-  .tk { color: var(--muted); font-size: 12px; font-family: ui-monospace, Menlo, monospace; }
-  .prix { text-align: right; font-variant-numeric: tabular-nums; }
-  .prix .v { font-size: 22px; font-weight: 650; }
-  .var.up { color: var(--up); } .var.down { color: var(--down); }
-  .badge { display: inline-block; margin-top: 10px; padding: 3px 9px; border-radius: 6px; font-size: 12px; font-weight: 600; color: #fff; }
-  .ecart { font-size: 12.5px; color: var(--muted); margin-left: 8px; }
-  .ladder { position: relative; height: 34px; margin: 16px 0 4px; }
-  .track { position: absolute; top: 12px; left: 0; right: 0; height: 10px; border-radius: 5px; background: var(--line); }
-  .range52 { position: absolute; top: 12px; height: 10px; border-radius: 5px; background: color-mix(in srgb, var(--dessus) 35%, transparent); }
-  .zone { position: absolute; top: 9px; height: 16px; border-radius: 3px; }
-  .marker { position: absolute; top: 2px; width: 3px; height: 30px; margin-left: -1.5px; background: var(--ink); border-radius: 2px; }
-  .marker::after { content: ""; position: absolute; top: -5px; left: -4px; border: 5.5px solid transparent; border-top-color: var(--ink); }
-  .axis { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
-  dl { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px 10px; margin: 12px 0 0; font-size: 12px; }
-  dt { color: var(--muted); } dd { margin: 0; font-variant-numeric: tabular-nums; font-weight: 550; }
-  details { margin-top: 10px; font-size: 12.5px; color: var(--muted); }
-  summary { cursor: pointer; }
-  .erreur { color: var(--err); font-size: 13px; margin-top: 8px; }
-  footer { padding: 0 28px 30px; color: var(--muted); font-size: 12px; }
+/* VOICE: graphics desk of a financial daily, calm and exact.
+   IDEA: a scientific plate measuring each stock against its buy zone.
+   PICTURE: one dot plot, every title on a common scale "distance to buy zone", zones as bands.
+   COLOUR and TYPE: white, ink, prussian for zones, carmine for alerts and falls; Literata.
+   LAYOUT: finding as title, alerts, the plate, then one card per stock grouped by sector. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e8eaf0);--mut:light-dark(#5b6170,#9aa1b0);
+  --line:light-dark(#e3e5ea,#262b35);--soft:light-dark(#f4f6f9,#161a21);--pru:light-dark(#0b4f8a,#5aa0e0);--pru2:light-dark(#a9c6e3,#24476b);
+  --car:light-dark(#c1121f,#ff5a63);--ocre:light-dark(#9a5b12,#e0a050);--gris:light-dark(#8a8f99,#6b7280)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Literata,Georgia,serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px);max-width:1240px;margin:0 auto}
+h1{font-size:clamp(28px,4vw,44px);line-height:1.05;font-weight:600;margin:0 0 10px;text-wrap:balance}
+h2{font-size:20px;font-weight:600;margin:34px 0 12px}
+.sous{color:var(--mut);margin:0}
+.chiffres{display:flex;flex-wrap:wrap;gap:10px 32px;margin:22px 0 4px}
+.chiffres div{display:flex;flex-direction:column}.chiffres b{font-size:30px;line-height:1.1;font-weight:600}.chiffres span{color:var(--mut);font-size:14px}
+.alertes{list-style:none;padding:0;margin:20px 0 0;display:grid;gap:6px}
+.alertes li{padding:9px 14px;border-left:4px solid var(--pru);background:var(--soft)}
+.alertes li.sortie,.alertes li.baisse{border-color:var(--car)}.alertes li.hausse{border-color:var(--ocre)}
+.plaque{margin-top:26px;border-top:1px solid var(--ink);padding-top:8px}
+.fig{position:relative}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.leg{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--mut);margin-top:6px}
+.sw{display:inline-block;width:14px;height:10px;margin-right:6px;vertical-align:middle}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:14px}
+.card{border:1px solid var(--line);padding:16px 16px 12px;background:var(--bg)}
+.top{display:flex;justify-content:space-between;gap:10px}
+.nom{font-weight:600;font-size:17px}.tk{color:var(--mut);font-size:13px}
+.px{text-align:right;white-space:nowrap}.px b{font-size:24px;font-weight:600;font-variant-numeric:tabular-nums}
+.up{color:var(--pru)}.down{color:var(--car)}
+.badge{display:inline-block;margin-top:8px;padding:2px 9px;font-size:13px;color:#fff;font-weight:600}
+.ec{font-size:13px;color:var(--mut);margin-left:8px}
+.spark{height:130px;margin:10px 0 2px}
+dl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px 10px;margin:8px 0 0;font-size:13px}
+dt{color:var(--mut)}dd{margin:0 0 6px;font-variant-numeric:tabular-nums;white-space:nowrap}
+details{font-size:14px;color:var(--mut);margin-top:4px}summary{cursor:pointer;min-height:32px;display:flex;align-items:center}
+.err{color:var(--car);font-size:14px;margin-top:8px}
+footer{color:var(--mut);font-size:13px;border-top:1px solid var(--line);margin-top:36px;padding-top:14px}
+@media(max-width:600px){dl{grid-template-columns:repeat(2,minmax(0,1fr))}.chiffres b{font-size:24px}}
 </style>
 </head>
 <body>
-<header>
-  <h1>Watchlist — cours en direct & zones d'achat</h1>
-  <div class="meta" id="meta">Chargement…</div>
-</header>
-<div class="resume" id="resume"></div>
-<main id="main"></main>
-<footer>
-  Jauge : barre grise claire = fourchette 52 semaines · vert clair = zone d'achat · vert foncé = zone forte · trait noir = cours actuel.
-  « Écart » = baisse (ou hausse) nécessaire pour atteindre le haut de la zone d'achat. Source : Yahoo Finance (cours en léger différé). Outil de suivi, pas un conseil en investissement.
-</footer>
+<div class="band">
+  <h1 id="titre">Watchlist</h1>
+  <p class="sous" id="sous">Chargement des cours…</p>
+  <div class="chiffres" id="chiffres"></div>
+  <ul class="alertes" id="alertes"></ul>
+  <div class="plaque">
+    <div class="fig" id="figbox"><svg id="plaque" role="img" aria-label="Position de chaque titre par rapport à sa zone d'achat"></svg></div>
+    <div class="leg"><span><i class="sw" style="background:var(--pru)"></i>Zone forte</span><span><i class="sw" style="background:var(--pru2)"></i>Zone d'achat</span><span>Point = cours actuel, en % du haut de la zone d'achat</span></div>
+  </div>
+  <div id="secteurs"></div>
+  <footer>Sur chaque fiche, la courbe montre environ 6 mois de clôtures et les bandes bleues les zones d'achat. « Écart » = variation nécessaire pour atteindre le haut de la zone d'achat. Source : Yahoo Finance. Outil de suivi, pas un conseil en investissement.</footer>
+</div>
 <script>
-const COUL = { forte: "var(--forte)", achat: "var(--achat)", proche: "var(--proche)", au_dessus: "var(--dessus)", sous_forte: "var(--sous)", inconnu: "var(--err)" };
-const ORDRE = ["forte", "achat", "sous_forte", "proche", "au_dessus", "inconnu"];
-const SYM = { USD: "$", EUR: "€", GBP: "£", CHF: "CHF", JPY: "¥" };
-const REFRESH = 30;
-const nf = (x, d = 2) => x == null ? "—" : x.toLocaleString("fr-FR", { minimumFractionDigits: d, maximumFractionDigits: d });
-const pct = (x, d = 1) => x == null ? "—" : (x >= 0 ? "+" : "") + nf(x, d) + " %";
-const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+{
+const COUL = {forte:"var(--pru)", achat:"#5f8fbf", sous_forte:"var(--car)", proche:"var(--ocre)", au_dessus:"var(--gris)", inconnu:"var(--car)"};
+const SYM = {USD:"$", EUR:"€", GBP:"£", CHF:"CHF", JPY:"¥"};
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const nf = (x, d = 2) => x == null ? "—" : Number(x).toLocaleString("fr-FR", {minimumFractionDigits:d, maximumFractionDigits:d});
+const pct = (x, d = 1) => x == null ? "—" : (x >= 0 ? "+" : "−") + nf(Math.abs(x), d) + " %";
+const $ = id => document.getElementById(id);
+const EMBARQUE = window.SNAPSHOT || null;
+let donnees = null;
 
-function carte(s, statuts) {
-  const st = statuts[s.statut];
-  if (s.statut === "inconnu") {
-    return `<div class="card"><div class="nom">${esc(s.nom)} <span class="tk">${esc(s.ticker)}</span></div>
-      <div class="erreur">Cours indisponible : ${esc(s.erreur)}</div></div>`;
+function dateCloture(d) {
+  const ts = d.secteurs.flatMap(s => s.societes).map(l => l.horodatage).filter(Boolean).sort().pop() || d.genere_le;
+  return new Date(ts).toLocaleDateString("fr-FR", {weekday:"long", day:"numeric", month:"long", year:"numeric", timeZone:"Europe/Paris"});
+}
+
+function plaque() {
+  const s = $("plaque"), box = $("figbox");
+  if (!donnees) return;
+  const lignes = donnees.secteurs.flatMap(sec => sec.societes.map(l => ({...l, sect: sec.nom}))).filter(l => l.statut !== "inconnu");
+  const rowH = 34, H = lignes.length * rowH + 34;
+  box.style.height = H + "px";
+  const W = s.clientWidth, petit = W < 520, gauche = petit ? 96 : 170, droite = 16;
+  const rel = (l, v) => (v / l.zones.achat[1] - 1) * 100;
+  let mn = -30, mx = 20;
+  lignes.forEach(l => { mn = Math.min(mn, rel(l, l.zones.forte[0]) - 4, rel(l, l.prix) - 4); mx = Math.max(mx, rel(l, l.prix) + 4); });
+  mn = Math.floor(mn / 10) * 10; mx = Math.ceil(mx / 10) * 10;
+  const x = v => gauche + (v - mn) / (mx - mn) * (W - gauche - droite);
+  let h = "";
+  for (let t = mn; t <= mx; t += 10) {
+    if (petit && t % 20) continue;
+    h += `<line x1="${x(t)}" x2="${x(t)}" y1="4" y2="${H - 24}" stroke="var(--line)" ${t === 0 ? 'stroke="var(--mut)" stroke-dasharray="3 3"' : ""}/>`;
+    h += `<text x="${x(t)}" y="${H - 8}" font-size="12" fill="var(--mut)" text-anchor="middle">${t > 0 ? "+" : ""}${t} %</text>`;
   }
-  const sym = SYM[s.devise] || s.devise;
-  const za = s.zones.achat, zf = s.zones.forte;
-  const lo = Math.min(zf[0], s.bas_52s, s.prix) * 0.97, hi = Math.max(za[1], s.haut_52s, s.prix) * 1.03;
-  const x = v => ((v - lo) / (hi - lo) * 100).toFixed(2) + "%";
-  const w = (a, b) => ((b - a) / (hi - lo) * 100).toFixed(2) + "%";
-  const sens = (s.variation_pct ?? 0) >= 0 ? "up" : "down";
+  lignes.forEach((l, i) => {
+    const y = 8 + i * rowH, c = y + rowH / 2 - 4;
+    const [fa, fb] = l.zones.forte.map(v => rel(l, v)), aa = rel(l, l.zones.achat[0]);
+    h += `<rect x="${x(fa)}" y="${c - 7}" width="${x(fb) - x(fa)}" height="14" fill="var(--pru)"/>`;
+    h += `<rect x="${x(aa)}" y="${c - 7}" width="${x(0) - x(aa)}" height="14" fill="var(--pru2)"/>`;
+    const px = x(rel(l, l.prix));
+    h += `<circle cx="${px}" cy="${c}" r="7" fill="${COUL[l.statut]}" stroke="var(--bg)" stroke-width="2"/>`;
+    h += `<text x="${gauche - 10}" y="${c + 5}" font-size="14" fill="var(--ink)" text-anchor="end">${esc(petit ? l.ticker : l.nom)}</text>`;
+    const txt = pct(rel(l, l.prix), 1);
+    const aDroite = px < W - 80;
+    h += `<text x="${aDroite ? px + 12 : px - 12}" y="${c - 9}" font-size="12" fill="var(--mut)" text-anchor="${aDroite ? "start" : "end"}">${txt}</text>`;
+  });
+  s.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  s.innerHTML = h;
+}
+
+function spark(l) {
+  const v = l.serie || [];
+  if (v.length < 2) return "";
+  const W = 300, H = 130, za = l.zones.achat, zf = l.zones.forte;
+  const lo = Math.min(...v, zf[0]) * 0.98, hi = Math.max(...v, za[1]) * 1.02;
+  const y = p => (H - 14) - (p - lo) / (hi - lo) * (H - 22), x = i => i / (v.length - 1) * W;
+  const pts = v.map((p, i) => `${x(i).toFixed(1)},${y(p).toFixed(1)}`).join(" ");
+  return `<svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" width="100%" role="img" aria-label="Cours sur 6 mois">
+    <rect x="0" y="${y(zf[1])}" width="${W}" height="${y(zf[0]) - y(zf[1])}" fill="var(--pru)" opacity=".35"/>
+    <rect x="0" y="${y(za[1])}" width="${W}" height="${y(za[0]) - y(za[1])}" fill="var(--pru2)" opacity=".55"/>
+    <polyline points="${pts}" fill="none" stroke="var(--ink)" stroke-width="1.6" vector-effect="non-scaling-stroke"/>
+    <circle cx="${W}" cy="${y(v[v.length - 1])}" r="3.5" fill="${COUL[l.statut]}"/>
+  </svg>`;
+}
+
+function carte(l, statuts) {
+  if (l.statut === "inconnu") return `<div class="card"><div class="nom">${esc(l.nom)} <span class="tk">${esc(l.ticker)}</span></div><p class="err">Cours indisponible : ${esc(l.erreur)}</p></div>`;
+  const sym = esc(SYM[l.devise] || l.devise), za = l.zones.achat, zf = l.zones.forte, sens = (l.variation_pct ?? 0) >= 0 ? "up" : "down";
   return `<div class="card">
-    <div class="top">
-      <div><div class="nom">${esc(s.nom)}</div><div class="tk">${esc(s.ticker)} · ${esc(s.devise)}</div></div>
-      <div class="prix"><div class="v">${nf(s.prix)} ${sym}</div><div class="var ${sens}">${pct(s.variation_pct, 2)} aujourd'hui</div></div>
-    </div>
-    <span class="badge" style="background:${COUL[s.statut]}" title="${esc(st.description)}">${esc(st.libelle)}</span>
-    <span class="ecart">Écart vers zone d'achat : <b>${pct(s.ecart_zone_pct)}</b></span>
-    <div class="ladder" title="Fourchette 52 sem. : ${nf(s.bas_52s)} – ${nf(s.haut_52s)} ${sym}">
-      <div class="track"></div>
-      <div class="range52" style="left:${x(s.bas_52s)};width:${w(s.bas_52s, s.haut_52s)}"></div>
-      <div class="zone" style="left:${x(zf[0])};width:${w(zf[0], zf[1])};background:var(--forte)" title="Zone forte ${nf(zf[0],0)}–${nf(zf[1],0)}"></div>
-      <div class="zone" style="left:${x(za[0])};width:${w(za[0], za[1])};background:var(--achat)" title="Zone d'achat ${nf(za[0],0)}–${nf(za[1],0)}"></div>
-      <div class="marker" style="left:${x(s.prix)}" title="Cours ${nf(s.prix)}"></div>
-    </div>
-    <div class="axis"><span>${nf(lo, 0)}</span><span>${nf(hi, 0)}</span></div>
-    <dl>
-      <dt>Zone achat</dt><dt>Zone forte</dt><dt>vs + haut 52 s</dt><dt>RSI 14</dt>
-      <dd>${nf(za[0],0)}–${nf(za[1],0)}</dd><dd>${nf(zf[0],0)}–${nf(zf[1],0)}</dd><dd>${pct(s.depuis_haut_pct)}</dd><dd>${nf(s.rsi14, 0)}</dd>
+    <div class="top"><div><div class="nom">${esc(l.nom)}</div><div class="tk">${esc(l.ticker)}</div></div>
+      <div class="px"><b>${nf(l.prix)} ${sym}</b><div class="${sens}">${pct(l.variation_pct, 2)} sur la séance</div></div></div>
+    <span class="badge" style="background:${COUL[l.statut]}" title="${esc(statuts[l.statut].description)}">${esc(statuts[l.statut].libelle)}</span>
+    <span class="ec">Écart vers la zone : <b>${pct(l.ecart_zone_pct)}</b></span>
+    ${spark(l)}
+    <dl><dt>Achat</dt><dt>Forte</dt><dt>vs + haut</dt><dt>RSI 14</dt>
+      <dd>${nf(za[0],0)}–${nf(za[1],0)}</dd><dd>${nf(zf[0],0)}–${nf(zf[1],0)}</dd><dd>${pct(l.depuis_haut_pct)}</dd><dd>${nf(l.rsi14,0)}</dd>
       <dt>Bas 52 s</dt><dt>Haut 52 s</dt><dt>MM 50 j</dt><dt>MM 200 j</dt>
-      <dd>${nf(s.bas_52s)}</dd><dd>${nf(s.haut_52s)}</dd><dd>${nf(s.mm50)}</dd><dd>${nf(s.mm200)}</dd>
-    </dl>
-    <details><summary>Thèse & justification des zones</summary><p>${esc(s.these)}</p></details>
+      <dd>${nf(l.bas_52s)}</dd><dd>${nf(l.haut_52s)}</dd><dd>${nf(l.mm50)}</dd><dd>${nf(l.mm200)}</dd></dl>
+    <details><summary>Thèse et justification des zones</summary><p>${esc(l.these)}</p></details>
   </div>`;
 }
 
-let compte = REFRESH;
-async function charger() {
-  try {
-    const r = await fetch("/api/quotes", { cache: "no-store" });
-    const d = await r.json();
-    const toutes = d.secteurs.flatMap(s => s.societes);
-    const n = {}; toutes.forEach(s => n[s.statut] = (n[s.statut] || 0) + 1);
-    document.getElementById("resume").innerHTML = ORDRE.filter(k => n[k]).map(k =>
-      `<span class="pill"><span class="dot" style="background:${COUL[k]}"></span>${esc(d.statuts[k].libelle)} : <b>${n[k]}</b></span>`).join("");
-    document.getElementById("main").innerHTML = d.secteurs.map(sec => `<section><h2>${esc(sec.nom)}</h2>
-      <div class="grid">${sec.societes.map(s => carte(s, d.statuts)).join("")}</div></section>`).join("");
-    document.getElementById("meta").innerHTML = `Mis à jour <b>${new Date(d.genere_le).toLocaleTimeString("fr-FR")}</b>${d.demo ? " · <b>MODE DÉMO</b>" : ""} · prochain rafraîchissement dans <b id="cpt">${REFRESH}</b> s`;
-  } catch (e) {
-    document.getElementById("meta").textContent = "Erreur de chargement : " + e.message + " (le script watchlist.py --serve tourne-t-il ?)";
-  }
-  compte = REFRESH;
+function rendre(d) {
+  donnees = d;
+  const toutes = d.secteurs.flatMap(s => s.societes);
+  const enZone = toutes.filter(l => ["forte","achat","sous_forte"].includes(l.statut));
+  const proches = toutes.filter(l => l.statut === "proche");
+  $("titre").textContent = enZone.length === 0 ? "Aucun titre en zone d'achat"
+    : `${enZone.length} titre${enZone.length > 1 ? "s" : ""} en zone d'achat : ${enZone.map(l => l.nom).join(", ")}`;
+  $("sous").textContent = EMBARQUE ? `Rapport de clôture du ${dateCloture(d)}.` + (d.precedente_cloture ? " Changements comparés à la clôture précédente." : "")
+    : `Cours en direct, mis à jour à ${new Date(d.genere_le).toLocaleTimeString("fr-FR")}` + (d.demo ? " (mode démo)" : "") + ". Rafraîchissement toutes les 30 s.";
+  const m = toutes.filter(l => l.variation_pct != null).sort((a, b) => b.variation_pct - a.variation_pct);
+  const chiffres = [[enZone.length, "en zone d'achat"], [proches.length, "proches de leur zone"], [toutes.length, "titres suivis"]];
+  if (m.length) chiffres.push([pct(m[0].variation_pct), `meilleure séance (${m[0].nom})`], [pct(m[m.length - 1].variation_pct), `pire séance (${m[m.length - 1].nom})`]);
+  $("chiffres").innerHTML = chiffres.map(([v, t]) => `<div><b>${esc(v)}</b><span>${esc(t)}</span></div>`).join("");
+  const al = d.alertes || [];
+  $("alertes").innerHTML = EMBARQUE ? (al.length ? al.map(a => `<li class="${esc(a.type)}">${esc(a.texte)}</li>`).join("")
+    : `<li>Aucun changement de zone depuis la dernière clôture.</li>`) : "";
+  $("secteurs").innerHTML = d.secteurs.map(sec => `<h2>${esc(sec.nom)}</h2><div class="grid">${sec.societes.map(l => carte(l, d.statuts)).join("")}</div>`).join("");
+  plaque();
 }
-setInterval(() => { compte--; const c = document.getElementById("cpt"); if (c) c.textContent = compte; if (compte <= 0) charger(); }, 1000);
-charger();
+
+const obs = new ResizeObserver(() => plaque());
+obs.observe($("figbox"));
+
+async function charger() {
+  try { rendre(await (await fetch("/api/quotes", {cache:"no-store"})).json()); }
+  catch (e) { $("sous").textContent = "Erreur de chargement : " + e.message + " (le script watchlist.py --serve tourne-t-il ?)"; }
+}
+if (EMBARQUE) rendre(EMBARQUE); else { charger(); setInterval(charger, 30000); }
+}
 </script>
 </body>
 </html>

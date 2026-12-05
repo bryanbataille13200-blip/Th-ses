@@ -21,7 +21,6 @@ import sys
 import time
 import urllib.error
 import urllib.request
-from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -30,7 +29,7 @@ ICI = Path(__file__).resolve().parent
 CONFIG = ICI / "watchlist.json"
 DASHBOARD = ICI / "dashboard.html"
 HOTES = ("query1.finance.yahoo.com", "query2.finance.yahoo.com")
-UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36"
+UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"
 
 STATUTS = {
     "sous_forte": ("Sous la zone forte", "Prix sous la zone forte : vérifier que la thèse tient"),
@@ -49,19 +48,27 @@ def charger_config(chemin: Path = CONFIG) -> dict:
 
 
 def telecharger(ticker: str) -> dict:
-    """Historique quotidien sur 1 an + cours courant depuis l'API chart de Yahoo."""
+    """Historique quotidien sur 1 an + cours courant depuis l'API chart de Yahoo.
+    Yahoo limite fortement le débit (HTTP 429) : on alterne les deux hôtes et on réessaie avec un délai croissant."""
     derniere_erreur = None
-    for hote in HOTES:
+    for essai in range(4):
+        hote = HOTES[essai % 2]
         url = f"https://{hote}/v8/finance/chart/{urllib.request.quote(ticker)}?range=1y&interval=1d"
-        req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "application/json"})
+        req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "*/*", "Accept-Language": "en-US,en;q=0.9"})
         try:
             with urllib.request.urlopen(req, timeout=15) as r:
                 data = json.load(r)
             res = data["chart"]["result"][0]
             closes = [c for c in res["indicators"]["quote"][0]["close"] if c is not None]
             return {"meta": res["meta"], "closes": closes}
+        except urllib.error.HTTPError as e:
+            derniere_erreur = e
+            if e.code not in (429, 500, 502, 503):
+                break
+            time.sleep(2 * (essai + 1))
         except (urllib.error.URLError, KeyError, IndexError, TypeError, ValueError) as e:
             derniere_erreur = e
+            time.sleep(1)
     raise RuntimeError(f"{ticker}: {derniere_erreur}")
 
 
@@ -136,6 +143,7 @@ def analyser(societe: dict, brut: dict | None, proximite: float, erreur: str | N
         "ecart_zone_pct": (a_haut / prix - 1) * 100,  # baisse nécessaire pour entrer en zone (négatif = au-dessus)
         "statut": statut(prix, societe["zones"], proximite),
         "horodatage": datetime.fromtimestamp(ts, timezone.utc).isoformat() if ts else None,
+        "serie": [round(c, 2) for c in closes[-126:]],  # ~6 mois de clôtures pour le graphique
     }
 
 
@@ -152,8 +160,12 @@ def snapshot(config: dict, demo: bool = False) -> dict:
         except RuntimeError as e:
             return analyser(soc, None, proximite, str(e))
 
-    with ThreadPoolExecutor(max_workers=8) as ex:
-        resultats = list(ex.map(traiter, societes))
+    # Séquentiel avec une courte pause : Yahoo bloque les rafales de requêtes parallèles.
+    resultats = []
+    for i, item in enumerate(societes):
+        if i and not demo:
+            time.sleep(0.8)
+        resultats.append(traiter(item))
 
     secteurs, i = [], 0
     for s in config["secteurs"]:
@@ -167,6 +179,69 @@ def snapshot(config: dict, demo: bool = False) -> dict:
         "statuts": {k: {"libelle": v[0], "description": v[1].format(p=proximite)} for k, v in STATUTS.items()},
         "secteurs": secteurs,
     }
+
+
+# --------------------------------------------------------------------------- rapport de clôture
+RANG = {"sous_forte": 0, "forte": 1, "achat": 2, "proche": 3, "au_dessus": 4}
+SEUIL_MOUVEMENT = 3.0  # variation journalière (en %) qui déclenche une alerte
+
+
+def alertes(snap: dict, precedent: dict) -> list[dict]:
+    """Changements de statut depuis la dernière clôture enregistrée, et fortes variations du jour."""
+    libelles = {k: v["libelle"] for k, v in snap["statuts"].items()}
+    avant = precedent.get("statuts", {})
+    res = []
+    for sect in snap["secteurs"]:
+        for l in sect["societes"]:
+            st, ancien = l["statut"], avant.get(l["ticker"])
+            if st == "inconnu":
+                continue
+            if ancien and ancien != st and ancien in RANG:
+                entre = RANG[st] < RANG[ancien]
+                res.append({"ticker": l["ticker"], "nom": l["nom"], "type": "entree" if entre else "sortie",
+                            "texte": f"{l['nom']} passe de « {libelles[ancien]} » à « {libelles[st]} »"})
+            elif ancien is None and precedent:
+                res.append({"ticker": l["ticker"], "nom": l["nom"], "type": "nouveau",
+                            "texte": f"{l['nom']} ajouté à la watchlist ({libelles[st]})"})
+            v = l.get("variation_pct")
+            if v is not None and abs(v) >= SEUIL_MOUVEMENT:
+                res.append({"ticker": l["ticker"], "nom": l["nom"], "type": "hausse" if v > 0 else "baisse",
+                            "texte": f"{l['nom']} {'+' if v > 0 else ''}{v:.1f} % sur la séance".replace(".", ",")})
+    return res
+
+
+def resume_texte(snap: dict) -> str:
+    """Résumé d'une ligne, pour la notification."""
+    lignes = [l for s in snap["secteurs"] for l in s["societes"]]
+    en_zone = [l["nom"] for l in lignes if l["statut"] in ("forte", "achat", "sous_forte")]
+    proches = [l["nom"] for l in lignes if l["statut"] == "proche"]
+    parts = []
+    if snap.get("alertes"):
+        parts.append(" ; ".join(a["texte"] for a in snap["alertes"]))
+    parts.append(f"En zone d'achat : {', '.join(en_zone) or 'aucun'}")
+    if proches:
+        parts.append(f"Proches : {', '.join(proches)}")
+    return ". ".join(parts) + "."
+
+
+def ecrire_rapport(snap: dict, sortie: Path, etat: Path) -> str:
+    precedent = json.loads(etat.read_text(encoding="utf-8")) if etat.exists() else {}
+    snap["alertes"] = alertes(snap, precedent)
+    snap["precedente_cloture"] = precedent.get("date")
+    html = DASHBOARD.read_text(encoding="utf-8")
+    donnees = json.dumps(snap, ensure_ascii=False).replace("</", "<\\/")
+    html = html.replace("</head>", f"<script>window.SNAPSHOT = {donnees};</script>\n</head>", 1)
+    sortie.parent.mkdir(parents=True, exist_ok=True)
+    sortie.write_text(html, encoding="utf-8")
+    lignes = [l for s in snap["secteurs"] for l in s["societes"] if l["statut"] != "inconnu"]
+    if lignes:  # n'écrase pas l'état si aucun cours n'a été récupéré
+        etat.parent.mkdir(parents=True, exist_ok=True)
+        etat.write_text(json.dumps({
+            "date": snap["genere_le"],
+            "statuts": {**precedent.get("statuts", {}), **{l["ticker"]: l["statut"] for l in lignes}},
+            "prix": {**precedent.get("prix", {}), **{l["ticker"]: l["prix"] for l in lignes}},
+        }, ensure_ascii=False, indent=2), encoding="utf-8")
+    return resume_texte(snap)
 
 
 # --------------------------------------------------------------------------- terminal
@@ -248,7 +323,15 @@ def main(argv=None) -> int:
     p.add_argument("--serve", nargs="?", const=8765, type=int, metavar="PORT", help="lance le tableau de bord web")
     p.add_argument("--json", action="store_true", help="sortie JSON")
     p.add_argument("--demo", action="store_true", help="sans réseau, utilise les cours de référence")
+    p.add_argument("--rapport", type=Path, metavar="HTML", help="écrit un rapport de clôture HTML autonome")
+    p.add_argument("--etat", type=Path, default=ICI / "data" / "derniere_cloture.json",
+                   help="état de la clôture précédente (pour détecter les changements de zone)")
     a = p.parse_args(argv)
+
+    if a.rapport:
+        snap = snapshot(charger_config(), a.demo)
+        print(ecrire_rapport(snap, a.rapport, a.etat))
+        return 0 if any(l["statut"] != "inconnu" for s in snap["secteurs"] for l in s["societes"]) else 1
 
     if a.serve:
         servir(a.serve, a.demo)
