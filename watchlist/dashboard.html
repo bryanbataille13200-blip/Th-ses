@@ -42,7 +42,7 @@ h2{font-size:20px;font-weight:600;margin:34px 0 12px}
 .spark{height:130px;margin:10px 0 2px}
 dl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px 10px;margin:8px 0 0;font-size:13px}
 dt{color:var(--mut)}dd{margin:0 0 6px;font-variant-numeric:tabular-nums;white-space:nowrap}
-details{font-size:14px;color:var(--mut);margin-top:4px}summary{cursor:pointer;min-height:32px;display:flex;align-items:center}
+details{font-size:14px;color:var(--mut);margin-top:4px}details a{color:var(--pru)}summary{cursor:pointer;min-height:32px;display:flex;align-items:center}
 .err{color:var(--car);font-size:14px;margin-top:8px}
 footer{color:var(--mut);font-size:13px;border-top:1px solid var(--line);margin-top:36px;padding-top:14px}
 @media(max-width:600px){dl{grid-template-columns:repeat(2,minmax(0,1fr))}.chiffres b{font-size:24px}}
@@ -140,7 +140,7 @@ function carte(l, statuts) {
       <dd>${fz(za)}</dd><dd>${fz(zf)}</dd><dd>${pct(l.depuis_haut_pct)}</dd><dd>${nf(l.rsi14,0)}</dd>
       <dt>Bas 52 s</dt><dt>Haut 52 s</dt><dt>MM 50 j</dt><dt>MM 200 j</dt>
       <dd>${nf(l.bas_52s)}</dd><dd>${nf(l.haut_52s)}</dd><dd>${nf(l.mm50)}</dd><dd>${nf(l.mm200)}</dd></dl>
-    <details><summary>Thèse et justification des zones</summary><p>${esc(l.these)}</p></details>
+    <details><summary>${l.source ? "Thèse et justification des zones" : "Justification des zones (sans thèse)"}</summary><p>${esc(l.these)}</p>${l.source ? `<p><a href="${esc(l.source.url)}">${esc(l.source.titre)}</a> · ${esc(new Date(l.source.date).toLocaleDateString("fr-FR"))}</p>` : ""}</details>
   </div>`;
 }
 

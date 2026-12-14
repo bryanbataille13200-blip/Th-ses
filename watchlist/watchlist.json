@@ -1,5 +1,5 @@
 {
-  "_doc": "Watchlist suivie par l'agent. Zones exprimées dans la devise de cotation. 'achat' = zone intéressante, 'forte' = zone d'achat agressive. Mis à jour le 2026-12-14 (Klarna et Adyen ajoutés, cours de référence : clôture du 11 décembre 2026).",
+  "_doc": "Watchlist suivie par l'agent. Zones dans la devise de cotation. 'achat' = zone d'entrée, 'forte' = zone de renforcement. Zones calées sur les thèses (champ 'source') quand elles existent. Mis à jour le 2026-12-14.",
   "proximite_pct": 5,
   "secteurs": [
     {
@@ -11,16 +11,21 @@
           "devise": "USD",
           "zones": {
             "achat": [
-              360,
+              359,
               400
             ],
             "forte": [
-              320,
-              360
+              315,
+              359
             ]
           },
           "cours_reference": 421.63,
-          "these": "Leader de la chirurgie robotique (da Vinci), revenus récurrents (instruments, services) ~85 % du CA. Zone d'achat sous 400 $ (~-5 % du cours, proche de l'objectif bas des analystes) ; zone forte autour du plus bas 52 sem. (328,57 $)."
+          "these": "Thèse v1 (24/11) : achat progressif, pas d'achat franc au-dessus de 400 $. Prix d'achat cible à 12 %/an : 400 $ central, 352 $ prudent ; à 15 %/an : 359 $ central, 315 $ prudent. Zone d'achat 359-400 $ (entre les cibles centrales à 15 % et 12 %), zone forte 315-359 $ (jusqu'à la cible prudente à 15 %). Risque principal : dé-notation si la croissance des procédures passe sous 10 %.",
+          "source": {
+            "titre": "Intuitive Surgical (ISRG) · Thèse v1",
+            "date": "2026-11-24",
+            "url": "https://claude.ai/artifact/HoiaZg7iQgtS5LUw3frKj6"
+          }
         },
         {
           "nom": "Revvity",
@@ -28,16 +33,21 @@
           "devise": "USD",
           "zones": {
             "achat": [
-              125,
-              140
+              128,
+              135
             ],
             "forte": [
-              105,
-              125
+              118,
+              128
             ]
           },
           "cours_reference": 157.53,
-          "these": "Outils de sciences de la vie et diagnostics (ex-PerkinElmer). Titre remonté de 81 $ à 172 $ sur 52 sem. : on attend un repli. Zone d'achat 125-140 $ (retour sur la cassure), zone forte 105-125 $."
+          "these": "Thèse du 22/11 : dossier à acheter sur repli, « un retour vers 130-135 USD donnerait environ +35 % pour −17 % ». La thèse ne donne pas de prix cible à 12/15 %/an : je les ai déduits de son espérance (180 $ à trois ans) avec la même formule que tes autres thèses, soit ~128 $ à 12 %/an et ~118 $ à 15 %/an. Zone d'achat 128-135 $, zone forte 118-128 $.",
+          "source": {
+            "titre": "Revvity (RVTY) — thèse d'investissement",
+            "date": "2026-11-22",
+            "url": "https://claude.ai/artifact/V1jTFcw4XNdZt8yVPBoBh8"
+          }
         }
       ]
     },
@@ -50,16 +60,21 @@
           "devise": "USD",
           "zones": {
             "achat": [
-              52,
-              60
+              60,
+              66
             ],
             "forte": [
-              45,
-              52
+              52,
+              60
             ]
           },
           "cours_reference": 57.98,
-          "these": "Leader mondial du streaming (cours après division par 10 de nov. 2025). Titre -45 % depuis son plus haut (108,95 $), au plus bas 52 sem. (56,56 $) : déjà dans la zone d'achat. Zone forte si capitulation sous 52 $."
+          "these": "Note T3 du 20/10 : prix d'achat cible pour 15 %/an ~66 $ ; « un renforcement devient plus attractif sous ~60 $ (marge de sécurité de ~10 %) ». Zone d'achat 60-66 $, zone forte sous 60 $. Le bas de la zone forte (52 $) n'est pas dans la note : c'est mon repère. Note antérieure à la chute de novembre-décembre, à mettre à jour avec les résultats T4 (janvier 2027).",
+          "source": {
+            "titre": "Netflix · T3 2026 : plus rentable que jamais, mais la croissance s'essouffle",
+            "date": "2026-10-20",
+            "url": "https://claude.ai/artifact/Ne3cjuuTthR5SHSaUma5B8"
+          }
         }
       ]
     },
@@ -81,7 +96,8 @@
             ]
           },
           "cours_reference": 668.06,
-          "these": "Duopole des paiements par carte, marges opérationnelles ~58 %. Titre proche de son plus haut (681,99 $) : pas de point d'entrée. Zone d'achat sur un repli de 9-16 %, zone forte vers le plus bas 52 sem. (464,52 $)."
+          "these": "Duopole des paiements par carte, marges opérationnelles ~58 %. Titre proche de son plus haut (681,99 $) : pas de point d'entrée. Zone d'achat sur un repli de 9-16 %, zone forte vers le plus bas 52 sem. (464,52 $). Pas de thèse rédigée : zones fixées par Claude (fourchette 52 sem., consensus).",
+          "source": null
         },
         {
           "nom": "Visa",
@@ -98,7 +114,8 @@
             ]
           },
           "cours_reference": 430.97,
-          "these": "Premier réseau de paiement mondial, marges opérationnelles ~67 %. Titre proche de son plus haut (442,23 $). Zone d'achat sur un repli de 8-16 %, zone forte 310-360 $ (plus bas 52 sem. : 293,89 $)."
+          "these": "Premier réseau de paiement mondial, marges opérationnelles ~67 %. Titre proche de son plus haut (442,23 $). Zone d'achat sur un repli de 8-16 %, zone forte 310-360 $ (plus bas 52 sem. : 293,89 $). Pas de thèse rédigée : zones fixées par Claude (fourchette 52 sem., consensus).",
+          "source": null
         },
         {
           "nom": "Adyen",
@@ -106,16 +123,21 @@
           "devise": "EUR",
           "zones": {
             "achat": [
-              760,
-              840
+              770,
+              860
             ],
             "forte": [
-              650,
-              760
+              645,
+              770
             ]
           },
           "cours_reference": 805.6,
-          "these": "Plateforme de paiement intégrée (acquisition, traitement, terminaux) pour les grands marchands, marge EBITDA ~50 %. Titre -46 % depuis son plus haut (1 485 €), proche du plus bas 52 sem. (772 €), sous ses MM 50 et 200 j ; objectifs des analystes ~1 100-1 400 €. Zone d'achat 760-840 € (déjà dedans), zone forte 650-760 € si le plus bas 52 sem. casse."
+          "these": "Thèse v1 (12/12) : achat par petites touches sous ~860 €, renforcement sous ~770 €. Prix d'achat cible à 12 %/an : 860 € central, 718 € prudent ; à 15 %/an : 772 € central, 645 € prudent. Zone d'achat 770-860 €, zone forte 645-770 €. Le doute porte sur la marge (53 % → 50 %), prochain test en février 2027.",
+          "source": {
+            "titre": "Adyen (Euronext : ADYEN) · Thèse v1",
+            "date": "2026-12-12",
+            "url": "https://claude.ai/artifact/Suu5fvj7EgVAr1ccVNcf9w"
+          }
         },
         {
           "nom": "Klarna",
@@ -123,16 +145,21 @@
           "devise": "USD",
           "zones": {
             "achat": [
-              12.5,
-              14
+              12,
+              14.5
             ],
             "forte": [
               10.5,
-              12.5
+              12
             ]
           },
           "cours_reference": 14.97,
-          "these": "Paiement fractionné (BNPL) et néobanque, coté à New York depuis sept. 2025 ; rentabilité encore fragile et risque de crédit, profil plus spéculatif. Titre -55 % depuis son plus haut (33,10 $), juste sous sa MM 200 j (15,3 $) ; objectifs des analystes 13-20 $ (moyenne ~17 $). Zone d'achat 12,5-14 $ (retour vers les plus bas), zone forte 10,5-12,5 $ (cassure du plus bas 52 sem. à 11,97 $)."
+          "these": "Thèse v1.3 (14/12) : première ligne dès ~14,5 $ (prix juste prudent à 15 %/an : 14,4 $), renfort sous ~12 $. Prix cibles à 15 %/an : 16,9 $ central, 14,4 $ prudent ; à 12 %/an : 18,8 $ / 16,0 $. Zone d'achat 12-14,5 $, zone forte sous 12 $. Le bas de la zone forte (10,5 $) n'est pas dans la thèse : c'est mon repère. Pari asymétrique, ligne de 1-2 % maximum.",
+          "source": {
+            "titre": "Klarna (KLAR) · Thèse v1.3",
+            "date": "2026-12-14",
+            "url": "https://claude.ai/artifact/Cb5LwPtFV1W4def5myAq6d"
+          }
         }
       ]
     },
@@ -154,7 +181,8 @@
             ]
           },
           "cours_reference": 1301.0,
-          "these": "Maison de luxe la plus rentable du secteur (marge op. ~40 %), pricing power unique. Titre -43 % depuis son plus haut (2 300 €), proche du plus bas 52 sem. (1 213 €) : dans la zone d'achat. Zone forte sous 1 200 €."
+          "these": "Maison de luxe la plus rentable du secteur (marge op. ~40 %), pricing power unique. Titre -43 % depuis son plus haut (2 300 €), proche du plus bas 52 sem. (1 213 €) : dans la zone d'achat. Zone forte sous 1 200 €. Pas de thèse rédigée : zones fixées par Claude (fourchette 52 sem., consensus).",
+          "source": null
         }
       ]
     }

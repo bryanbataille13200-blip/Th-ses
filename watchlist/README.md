@@ -45,19 +45,19 @@ L'agent `.claude/agents/watchlist.md` gère la watchlist. Par exemple :
 - « Qu'est-ce qui est dans sa zone d'achat ? »
 - « Retire Revvity » ou « Mets la zone d'achat de Visa à 380–400 ».
 
-## Watchlist actuelle (cours de référence : clôture du 4 décembre 2026)
+## Watchlist actuelle (zones calées sur les thèses le 14/12/2026)
 
-| Secteur | Société | Ticker | Cours réf. | Zone d'achat | Zone forte | Statut au 4/12 |
-|---|---|---|---|---|---|---|
-| Santé — Medtech & sciences de la vie | Intuitive Surgical | ISRG | 421,63 $ | 360–400 $ | 320–360 $ | Au-dessus (-5,1 %) |
-| Santé — Medtech & sciences de la vie | Revvity | RVTY | 157,53 $ | 125–140 $ | 105–125 $ | Au-dessus (-11,1 %) |
-| Communication — Streaming | Netflix | NFLX | 57,98 $ | 52–60 $ | 45–52 $ | **Zone d'achat** |
-| Services financiers — Paiements | Mastercard | MA | 668,06 $ | 560–610 $ | 490–560 $ | Au-dessus (-8,7 %) |
-| Services financiers — Paiements | Visa | V | 430,97 $ | 360–395 $ | 310–360 $ | Au-dessus (-8,3 %) |
-| Services financiers — Paiements | Adyen | ADYEN.AS | 805,60 € (11/12) | 760–840 € | 650–760 € | **Zone d'achat** |
-| Services financiers — Paiements | Klarna | KLAR | 14,97 $ (11/12) | 12,5–14 $ | 10,5–12,5 $ | Au-dessus (-6,5 %) |
-| Consommation — Luxe | Hermès | RMS.PA | 1 301 € | 1 200–1 320 € | 1 050–1 200 € | **Zone d'achat** |
+| Secteur | Société | Zone d'achat | Zone forte | Source des zones |
+|---|---|---|---|---|
+| Santé | Intuitive Surgical (ISRG) | 359–400 $ | 315–359 $ | Thèse v1 (24/11) : cibles 12 % / 15 %/an |
+| Santé | Revvity (RVTY) | 128–135 $ | 118–128 $ | Thèse du 22/11 (repli 130-135 $) + cibles déduites de l'espérance |
+| Streaming | Netflix (NFLX) | 60–66 $ | 52–60 $ | Note T3 (20/10) : cible 15 %/an 66 $, renfort sous 60 $ |
+| Paiements | Mastercard (MA) | 560–610 $ | 490–560 $ | Pas de thèse |
+| Paiements | Visa (V) | 360–395 $ | 310–360 $ | Pas de thèse |
+| Paiements | Adyen (ADYEN.AS) | 770–860 € | 645–770 € | Thèse v1 (12/12) : entrée < 860 €, renfort < 770 € |
+| Paiements | Klarna (KLAR) | 12–14,5 $ | 10,5–12 $ | Thèse v1.3 (14/12) : entrée ~14,5 $, renfort < 12 $ |
+| Luxe | Hermès (RMS.PA) | 1 200–1 320 € | 1 050–1 200 € | Pas de thèse |
 
-La justification de chaque zone est dans le champ `these` de `watchlist.json` et dans le tableau de bord.
+Le détail, avec le lien vers chaque thèse, est dans le champ `these` / `source` de `watchlist.json` et dans les fiches du rapport.
 
 Source des cours : Yahoo Finance (gratuit, en léger différé). Outil de suivi, pas un conseil en investissement.

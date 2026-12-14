@@ -113,7 +113,7 @@ def statut(prix: float, zones: dict, proximite: float) -> str:
 
 
 def analyser(societe: dict, brut: dict | None, proximite: float, erreur: str | None = None) -> dict:
-    ligne = {k: societe[k] for k in ("nom", "ticker", "devise", "zones", "these")}
+    ligne = {**{k: societe[k] for k in ("nom", "ticker", "devise", "zones", "these")}, "source": societe.get("source")}
     if brut is None:
         return {**ligne, "statut": "inconnu", "erreur": erreur}
     meta, closes = brut["meta"], brut["closes"]
