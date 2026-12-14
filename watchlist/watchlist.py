@@ -249,6 +249,12 @@ def fmt(x, dec=2, signe=False):
     return s.replace(",", " ").replace(".", ",")
 
 
+def fz(z):
+    """Zone lisible : sans décimales au-dessus de 100, avec sinon (ex. 12,5–14)."""
+    d = 0 if z[0] >= 100 else (0 if all(float(v).is_integer() for v in z) else 1)
+    return fmt(z[0], d) + "–" + fmt(z[1], d)
+
+
 def afficher(snap: dict, couleur: bool = True) -> None:
     c = (lambda code, t: f"\033[{code}m{t}\033[0m") if couleur else (lambda code, t: t)
     print(c("1", f"WATCHLIST — {datetime.now().strftime('%d/%m/%Y %H:%M:%S')}" + ("  [DÉMO]" if snap["demo"] else "")))
@@ -269,7 +275,7 @@ def afficher(snap: dict, couleur: bool = True) -> None:
             sym = SYMBOLES.get(l["devise"], l["devise"])
             print(f"{l['nom'][:19]:<20}{l['ticker']:<8}{fmt(l['prix']):>8} {sym:<2}"
                   f"{var_txt}{fmt(l['depuis_haut_pct'], 1, True) + '%':>10}"
-                  f"{fmt(za[0],0) + '–' + fmt(za[1],0):>17}{fmt(zf[0],0) + '–' + fmt(zf[1],0):>17}"
+                  f"{fz(za):>17}{fz(zf):>17}"
                   f"{fmt(l['ecart_zone_pct'], 1, True) + '%':>9}  " + c(COULEURS[l["statut"]], lib))
     print()
     print(c("2", "Écart = variation nécessaire pour atteindre le haut de la zone d'achat (0 ou + = déjà dedans)."))

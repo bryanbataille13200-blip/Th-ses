@@ -67,6 +67,7 @@ const COUL = {forte:"var(--pru)", achat:"#5f8fbf", sous_forte:"var(--car)", proc
 const SYM = {USD:"$", EUR:"€", GBP:"£", CHF:"CHF", JPY:"¥"};
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const nf = (x, d = 2) => x == null ? "—" : Number(x).toLocaleString("fr-FR", {minimumFractionDigits:d, maximumFractionDigits:d});
+const fz = z => { const d = z[0] >= 100 || z.every(Number.isInteger) ? 0 : 1; return nf(z[0], d) + "–" + nf(z[1], d); };
 const pct = (x, d = 1) => x == null ? "—" : (x >= 0 ? "+" : "−") + nf(Math.abs(x), d) + " %";
 const $ = id => document.getElementById(id);
 const EMBARQUE = window.SNAPSHOT || null;
@@ -136,7 +137,7 @@ function carte(l, statuts) {
     <span class="ec">Écart vers la zone : <b>${pct(l.ecart_zone_pct)}</b></span>
     ${spark(l)}
     <dl><dt>Achat</dt><dt>Forte</dt><dt>vs + haut</dt><dt>RSI 14</dt>
-      <dd>${nf(za[0],0)}–${nf(za[1],0)}</dd><dd>${nf(zf[0],0)}–${nf(zf[1],0)}</dd><dd>${pct(l.depuis_haut_pct)}</dd><dd>${nf(l.rsi14,0)}</dd>
+      <dd>${fz(za)}</dd><dd>${fz(zf)}</dd><dd>${pct(l.depuis_haut_pct)}</dd><dd>${nf(l.rsi14,0)}</dd>
       <dt>Bas 52 s</dt><dt>Haut 52 s</dt><dt>MM 50 j</dt><dt>MM 200 j</dt>
       <dd>${nf(l.bas_52s)}</dd><dd>${nf(l.haut_52s)}</dd><dd>${nf(l.mm50)}</dd><dd>${nf(l.mm200)}</dd></dl>
     <details><summary>Thèse et justification des zones</summary><p>${esc(l.these)}</p></details>

@@ -54,6 +54,8 @@ L'agent `.claude/agents/watchlist.md` gère la watchlist. Par exemple :
 | Communication — Streaming | Netflix | NFLX | 57,98 $ | 52–60 $ | 45–52 $ | **Zone d'achat** |
 | Services financiers — Paiements | Mastercard | MA | 668,06 $ | 560–610 $ | 490–560 $ | Au-dessus (-8,7 %) |
 | Services financiers — Paiements | Visa | V | 430,97 $ | 360–395 $ | 310–360 $ | Au-dessus (-8,3 %) |
+| Services financiers — Paiements | Adyen | ADYEN.AS | 805,60 € (11/12) | 760–840 € | 650–760 € | **Zone d'achat** |
+| Services financiers — Paiements | Klarna | KLAR | 14,97 $ (11/12) | 12,5–14 $ | 10,5–12,5 $ | Au-dessus (-6,5 %) |
 | Consommation — Luxe | Hermès | RMS.PA | 1 301 € | 1 200–1 320 € | 1 050–1 200 € | **Zone d'achat** |
 
 La justification de chaque zone est dans le champ `these` de `watchlist.json` et dans le tableau de bord.
