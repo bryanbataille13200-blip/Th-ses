@@ -146,7 +146,7 @@
           "zones": {
             "achat": [
               12,
-              14.5
+              16.9
             ],
             "forte": [
               10.5,
@@ -154,7 +154,7 @@
             ]
           },
           "cours_reference": 14.97,
-          "these": "Thèse v1.3 (14/12) : première ligne dès ~14,5 $ (prix juste prudent à 15 %/an : 14,4 $), renfort sous ~12 $. Prix cibles à 15 %/an : 16,9 $ central, 14,4 $ prudent ; à 12 %/an : 18,8 $ / 16,0 $. Zone d'achat 12-14,5 $, zone forte sous 12 $. Le bas de la zone forte (10,5 $) n'est pas dans la thèse : c'est mon repère. Pari asymétrique, ligne de 1-2 % maximum.",
+          "these": "Thèse v1.3 (14/12) : achat possible par paliers dès maintenant (~14,5 $), le cours ayant rejoint le prix juste prudent. Prix juste à 15 %/an : 16,9 $ central, 14,4 $ prudent ; à 12 %/an : 18,8 $ / 16,0 $. Renfort sous ~12 $ ou après la publication de février si la conversion des coûts se confirme. Zone d'achat 12-16,9 $ (sous le prix juste central à 15 %/an, ton seuil pour ce pari asymétrique), zone forte sous 12 $ (renfort). Le bas de la zone forte (10,5 $) n'est pas dans la thèse : c'est mon repère. Conviction moyenne, ligne de 1-2 % maximum.",
           "source": {
             "titre": "Klarna (KLAR) · Thèse v1.3",
             "date": "2026-12-14",

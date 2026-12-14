@@ -55,7 +55,7 @@ L'agent `.claude/agents/watchlist.md` gère la watchlist. Par exemple :
 | Paiements | Mastercard (MA) | 560–610 $ | 490–560 $ | Pas de thèse |
 | Paiements | Visa (V) | 360–395 $ | 310–360 $ | Pas de thèse |
 | Paiements | Adyen (ADYEN.AS) | 770–860 € | 645–770 € | Thèse v1 (12/12) : entrée < 860 €, renfort < 770 € |
-| Paiements | Klarna (KLAR) | 12–14,5 $ | 10,5–12 $ | Thèse v1.3 (14/12) : entrée ~14,5 $, renfort < 12 $ |
+| Paiements | Klarna (KLAR) | 12–16,9 $ | 10,5–12 $ | Thèse v1.3 (14/12) : achat sous le prix juste central à 15 %/an (16,9 $), renfort < 12 $ |
 | Luxe | Hermès (RMS.PA) | 1 200–1 320 € | 1 050–1 200 € | Pas de thèse |
 
 Le détail, avec le lien vers chaque thèse, est dans le champ `these` / `source` de `watchlist.json` et dans les fiches du rapport.
