@@ -172,17 +172,21 @@
           "devise": "EUR",
           "zones": {
             "achat": [
-              1200,
-              1320
+              900,
+              1000
             ],
             "forte": [
-              1050,
-              1200
+              805,
+              900
             ]
           },
           "cours_reference": 1301.0,
-          "these": "Maison de luxe la plus rentable du secteur (marge op. ~40 %), pricing power unique. Titre -43 % depuis son plus haut (2 300 €), proche du plus bas 52 sem. (1 213 €) : dans la zone d'achat. Zone forte sous 1 200 €. Pas de thèse rédigée : zones fixées par Claude (fourchette 52 sem., consensus).",
-          "source": null
+          "these": "Thèse v1 (19/12) : pas d'achat à 1 172 €, le cours central ne rapporte que ~8 %/an. Première ligne sous ~1 000 €, renforcement sous ~900 €. Prix d'achat cible à 12 %/an : 1 000 € central, 897 € prudent ; à 15 %/an : 898 € / 806 € (1 075 € suffisent pour 10 %/an). Zone d'achat 900-1 000 €, zone forte 805-900 €. Conviction forte sur l'entreprise, moyenne sur le prix ; prochain test : résultats annuels le 12/02/2027.",
+          "source": {
+            "titre": "Hermès (Euronext : RMS) · Thèse v1",
+            "date": "2026-12-19",
+            "url": "https://claude.ai/artifact/1BBsHqVwazeqRc5VjL5txY"
+          }
         }
       ]
     }
